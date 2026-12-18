@@ -27,19 +27,7 @@ app.secret_key = os.environ.get("QUIZFORGE_SECRET", secrets.token_hex(32))
 def db():
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
-    con.execut    git add README.md quizforge/
-    git commit -m "Initial commit"
-    git push -u origin main    git add README.md quizforge/
-    git commit -m "Initial commit"
-    git push -u origin main    git add README.md quizforge/
-    git commit -m "Initial commit"
-    git push -u origin main    git add README.md quizforge/
-    git commit -m "Initial commit"
-    git push -u origin main    git add README.md quizforge/
-    git commit -m "Initial commit"
-    git push -u origin main    git add README.md quizforge/
-    git commit -m "Initial commit"
-    git push -u origin maine("PRAGMA foreign_keys = ON")
+    con.execute("PRAGMA foreign_keys = ON")
     return con
 
 
