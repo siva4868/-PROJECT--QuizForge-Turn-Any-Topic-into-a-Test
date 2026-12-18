@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuizForge — Turn Any Topic into a Test</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="brandButton" aria-label="QuizForge dashboard">
+      <span class="brand-mark">QF</span>
+      <span>QuizForge</span>
+    </button>
+    <div class="topbar-right">
+      <span class="student-pill" id="studentPill" hidden></span>
+      <span class="provider-badge" id="providerBadge">Checking provider...</span>
+      <button class="secondary small-btn" id="adminPortalButton" type="button">Teacher / Admin</button>
+      <button class="secondary small-btn" id="logoutButton" type="button" hidden>Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Student Login View -->
+    <section id="loginView" class="view active" aria-labelledby="loginTitle">
+      <div class="login-shell">
+        <div class="login-intro">
+          <p class="eyebrow">Project QuizForge · Turn Any Topic into a Test</p>
+          <h1 id="loginTitle">Student Sign In</h1>
+          <p class="hero-copy">Enter your student username and roll number to create AI-powered quizzes, attempt shared tests, and track your performance.</p>
+          <div class="login-highlights">
+            <div><strong>3 Levels</strong><span>Easy, Moderate, and Hard difficulty</span></div>
+            <div><strong>Share Links</strong><span>Invite classmates to attempt the exact same test</span></div>
+            <div><strong>Saved History</strong><span>Track your marks and weak topics automatically</span></div>
+          </div>
+        </div>
+
+        <form id="loginForm" class="login-card" novalidate>
+          <h2>Welcome to QuizForge</h2>
+          <p id="sharedQuizBanner" class="info-banner" hidden>Sign in to open the shared quiz link.</p>
+          <label for="loginUsername">Student Username</label>
+          <input id="loginUsername" name="username" placeholder="e.g. Siva Kumar" maxlength="80" autocomplete="name" required>
+
+          <label for="loginRollNumber">Student Roll Number</label>
+          <input id="loginRollNumber" name="rollNumber" placeholder="e.g. 12345 or 22CS101" maxlength="32" autocomplete="off" required>
+          <p class="field-help">Your roll number links every quiz attempt to your performance record.</p>
+
+          <div id="loginError" class="alert" role="alert" hidden></div>
+          <button class="primary full" id="loginSubmit" type="submit">Continue to Dashboard →</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Student Dashboard View -->
+    <section id="dashboardView" class="view" aria-labelledby="dashboardTitle">
+      <div class="dashboard-shell">
+        <div class="dashboard-hero">
+          <div>
+            <p class="eyebrow">Student Dashboard</p>
+            <h1 id="dashboardTitle">Welcome, <span id="dashStudentName">Student</span></h1>
+            <p class="dashboard-meta">Roll Number: <strong id="dashRollNumber">—</strong></p>
+          </div>
+          <div class="dashboard-stats" aria-label="Your quick statistics">
+            <div class="stat-box"><strong id="dashAttemptsCount">0</strong><span>Quizzes taken</span></div>
+            <div class="stat-box"><strong id="dashHighestScore">0%</strong><span>Highest score</span></div>
+            <div class="stat-box"><strong id="dashAverageScore">0%</strong><span>Average score</span></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="action-card primary-card">
+            <p class="eyebrow">Generate</p>
+            <h2>Create New Quiz</h2>
+            <p>Turn any topic, pasted study notes, or PDF/DOCX/PPTX file into an Easy, Moderate, or Hard quiz.</p>
+            <button class="primary" id="createButton" type="button">Create New Quiz →</button>
+          </article>
+
+          <article class="action-card">
+            <p class="eyebrow">Collaborate</p>
+            <h2>Join Shared Quiz</h2>
+            <p>Paste a shared quiz link or quiz ID from a friend or teacher to take the exact same quiz.</p>
+            <form id="joinQuizForm" class="join-form" novalidate>
+              <input id="joinQuizInput" placeholder="Paste quiz link or ID (e.g. ?quiz_id=...)" aria-label="Shared quiz link or ID">
+              <button class="secondary" type="submit">Join Quiz</button>
+            </form>
+            <div id="joinError" class="alert compact" role="alert" hidden></div>
+          </article>
+
+          <article class="action-card">
+            <p class="eyebrow">Progress</p>
+            <h2>My Performance & History</h2>
+            <p>Review your completed quiz attempts, marks obtained, difficulty breakdown, and shared links.</p>
+            <button class="secondary" id="openHistoryButton" type="button">View Quiz History</button>
+          </article>
+
+          <article class="action-card">
+            <p class="eyebrow">Instructor View</p>
+            <h2>Student Performance Dashboard</h2>
+            <p>Authorized teachers and admins can view all student records, filter attempts, and track class scores.</p>
+            <button class="secondary" id="openAdminFromDash" type="button">Open Teacher / Admin View</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Create Quiz View -->
+    <section id="createView" class="view" aria-labelledby="createTitle">
+      <div class="page-heading">
+        <button class="text-button" id="backHome" type="button">← Back to Dashboard</button>
+        <div>
+          <p class="eyebrow">New quiz</p>
+          <h1 id="createTitle">Create a practice quiz</h1>
+        </div>
+      </div>
+
+      <form id="quizForm" novalidate>
+        <div class="form-grid">
+          <div class="main-column">
+            <label for="topic">Topic</label>
+            <input id="topic" name="topic" placeholder="e.g. DBMS, Operating Systems, Data Structures" maxlength="160" autocomplete="off">
+            <p class="field-help" id="topicHelp">Topic-only questions use the selected difficulty and AI provider.</p>
+
+            <label>Quiz Difficulty Level</label>
+            <div class="difficulty-grid" role="radiogroup" aria-label="Quiz difficulty level">
+              <label class="difficulty-card">
+                <input type="radio" name="difficulty" value="Easy">
+                <div>
+                  <strong>Easy</strong>
+                  <small>Basic questions, simple definitions, fundamental concepts.</small>
+                </div>
+              </label>
+              <label class="difficulty-card">
+                <input type="radio" name="difficulty" value="Moderate" checked>
+                <div>
+                  <strong>Moderate</strong>
+                  <small>Concept-based questions, understanding and application.</small>
+                </div>
+              </label>
+              <label class="difficulty-card">
+                <input type="radio" name="difficulty" value="Hard">
+                <div>
+                  <strong>Hard</strong>
+                  <small>Advanced logical, analytical, and complex application questions.</small>
+                </div>
+              </label>
+            </div>
+
+            <label for="studyText">Paste study notes (optional)</label>
+            <textarea id="studyText" name="text" rows="7" placeholder="Paste your notes, chapter, or key concepts..."></textarea>
+
+            <div class="divider"><span>or upload a document</span></div>
+
+            <label class="upload-box" for="fileInput">
+              <input id="fileInput" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <span><strong id="fileLabel">Choose a document</strong><small id="fileHelp">PDF, DOC, DOCX, PPT, or PPTX up to 10 MB</small></span>
+            </label>
+          </div>
+
+          <aside class="setup-panel">
+            <h2>Quiz setup</h2>
+            <label for="count">Questions</label>
+            <div class="count-stepper">
+              <button type="button" id="countDown" aria-label="Decrease question count">−</button>
+              <input id="count" name="count" type="number" min="5" max="20" value="10">
+              <button type="button" id="countUp" aria-label="Increase question count">+</button>
+            </div>
+
+            <fieldset>
+              <legend>Question types</legend>
+              <label class="check-row"><input type="checkbox" name="types" value="mcq" checked><span>Multiple choice</span></label>
+              <label class="check-row"><input type="checkbox" name="types" value="true_false" checked><span>True / False</span></label>
+              <label class="check-row"><input type="checkbox" name="types" value="short_answer" checked><span>Short answer</span></label>
+            </fieldset>
+
+            <button class="primary full" id="generateButton" type="submit">Generate quiz</button>
+            <p class="privacy-note">Results are saved under your student roll number.</p>
+          </aside>
+        </div>
+
+        <div id="createError" class="alert" role="alert" hidden></div>
+        <div id="loadingStatus" class="loading" role="status" aria-live="polite" hidden>
+          <span class="spinner"></span><span id="loadingText">Generating your quiz...</span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Quiz Taking View -->
+    <section id="quizView" class="view" aria-labelledby="quizTitle">
+      <div class="quiz-shell">
+        <aside class="quiz-sidebar">
+          <button class="text-button" id="quitQuiz" type="button">← Back to Dashboard</button>
+          <p class="eyebrow">Practice quiz</p>
+          <h1 id="quizTitle">Quiz</h1>
+          <div class="quiz-badges">
+            <span class="diff-badge" id="quizDifficultyBadge">Moderate</span>
+          </div>
+          <div class="share-box">
+            <label for="quizShareInput">Share this quiz</label>
+            <div class="share-row">
+              <input id="quizShareInput" type="text" readonly aria-label="Shareable quiz link">
+              <button class="secondary small-btn" id="copyQuizLinkBtn" type="button">Copy Link</button>
+            </div>
+            <small id="copyQuizFeedback" class="copy-feedback" aria-live="polite"></small>
+          </div>
+          <div class="progress-wrap"><div class="progress-track"><div id="progressBar" class="progress-bar"></div></div><span id="progressText">0 of 0 answered</span></div>
+          <nav id="questionNav" class="question-nav" aria-label="Question navigation"></nav>
+        </aside>
+        <div class="question-panel">
+          <div id="questionContent"></div>
+          <div class="question-actions">
+            <button class="secondary" id="previousQuestion" type="button">Previous</button>
+            <button class="primary" id="nextQuestion" type="button">Next</button>
+            <button class="primary" id="submitQuiz" type="button">Submit quiz</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Result View -->
+    <section id="resultView" class="view" aria-labelledby="resultTitle">
+      <div class="result-shell">
+        <button class="text-button" id="resultHome" type="button">← Back to Dashboard</button>
+        <div class="result-header">
+          <div>
+            <p class="eyebrow">QUIZ COMPLETED!</p>
+            <h1 id="resultTitle">Quiz complete</h1>
+            <p id="resultPerformanceMsg" class="performance-banner">Very Good!</p>
+          </div>
+          <div class="result-actions">
+            <button class="secondary" id="viewAnswersBtn" type="button">View Correct Answers</button>
+            <button class="secondary" id="shareResultQuizBtn" type="button">Share Quiz</button>
+            <button class="secondary" id="retryQuizBtn" type="button">Retry Quiz</button>
+            <button class="primary" id="backToDashboardResult" type="button">Back to Dashboard</button>
+          </div>
+        </div>
+
+        <div class="result-meta-card">
+          <div><span>Student</span><strong id="resStudentName">—</strong></div>
+          <div><span>Roll Number</span><strong id="resRollNumber">—</strong></div>
+          <div><span>Topic</span><strong id="resTopic">—</strong></div>
+          <div><span>Difficulty</span><strong id="resDifficulty">—</strong></div>
+          <div><span>Total Questions</span><strong id="resTotalQuestions">0</strong></div>
+          <div><span>Marks Obtained</span><strong id="resMarksObtained">0 / 0</strong></div>
+        </div>
+
+        <div class="result-grid">
+          <div class="score-card">
+            <div class="donut" id="scoreChart" role="img" aria-label="Score chart"><div><strong id="scorePercent">0%</strong><span>score</span></div></div>
+          </div>
+          <div class="score-summary">
+            <p>Marks obtained</p>
+            <strong id="scoreText">0 / 0</strong>
+            <div class="score-stats">
+              <span><b id="correctCount">0</b> Correct Answers</span>
+              <span><b id="incorrectCount">0</b> Wrong Answers</span>
+            </div>
+          </div>
+          <div class="weak-card">
+            <h2>Focus areas</h2>
+            <div id="weakAreas"></div>
+          </div>
+        </div>
+
+        <div id="answerReviewSection" class="review-section">
+          <h2>Answer review & explanations</h2>
+          <div id="answerReview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student Performance & History View -->
+    <section id="historyView" class="view" aria-labelledby="historyTitle">
+      <div class="page-heading">
+        <button class="text-button" id="historyBackBtn" type="button">← Back to Dashboard</button>
+        <div>
+          <p class="eyebrow">My Performance</p>
+          <h1 id="historyTitle">Quiz History & Analytics</h1>
+        </div>
+      </div>
+
+      <div class="panel-shell">
+        <div class="summary-strip" id="mySummaryStrip">
+          <div class="metric-card"><span>Total Attempts</span><strong id="histTotalAttempts">0</strong></div>
+          <div class="metric-card"><span>Highest Score</span><strong id="histHighest">0%</strong></div>
+          <div class="metric-card"><span>Average Score</span><strong id="histAverage">0%</strong></div>
+          <div class="metric-card"><span>Easy / Mod / Hard Avg</span><strong id="histDiffBreakdown">0% / 0% / 0%</strong></div>
+        </div>
+
+        <div class="table-card">
+          <h2>Completed Quiz Attempts</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>Difficulty</th>
+                  <th>Marks</th>
+                  <th>Percentage</th>
+                  <th>Performance</th>
+                  <th>Completed</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="myAttemptsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <h2>Quizzes You Created (Shareable Links)</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>Difficulty</th>
+                  <th>Questions</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="myCreatedBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teacher / Admin Student Performance Dashboard View -->
+    <section id="adminView" class="view" aria-labelledby="adminTitle">
+      <div class="page-heading admin-heading">
+        <button class="text-button" id="adminBackBtn" type="button">← Back to Dashboard</button>
+        <div>
+          <p class="eyebrow">Teacher / Admin Console</p>
+          <h1 id="adminTitle">Student Performance Dashboard</h1>
+        </div>
+        <button class="secondary small-btn" id="adminLogoutBtn" type="button">Lock Admin View</button>
+      </div>
+
+      <div class="panel-shell">
+        <div class="summary-strip">
+          <div class="metric-card"><span>Registered Students</span><strong id="admTotalStudents">0</strong></div>
+          <div class="metric-card"><span>Total Quiz Attempts</span><strong id="admTotalAttempts">0</strong></div>
+          <div class="metric-card"><span>Highest Score</span><strong id="admHighest">0%</strong></div>
+          <div class="metric-card"><span>Average Score</span><strong id="admAverage">0%</strong></div>
+        </div>
+
+        <form id="adminFiltersForm" class="filter-bar" novalidate>
+          <input id="filterRoll" placeholder="Search roll number" aria-label="Search by roll number">
+          <input id="filterUser" placeholder="Search username" aria-label="Search by username">
+          <input id="filterTopic" placeholder="Filter by topic" aria-label="Filter by topic">
+          <select id="filterDifficulty" aria-label="Filter by difficulty">
+            <option value="">All difficulties</option>
+            <option value="Easy">Easy</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Hard">Hard</option>
+          </select>
+          <input id="filterDate" type="date" aria-label="Filter by date">
+          <button class="primary small-btn" type="submit">Apply Filters</button>
+          <button class="secondary small-btn" id="clearFiltersBtn" type="button">Clear</button>
+        </form>
+
+        <div class="table-card">
+          <h2>All Submitted Quiz Results</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Roll Number</th>
+                  <th>Topic</th>
+                  <th>Difficulty</th>
+                  <th>Correct / Wrong</th>
+                  <th>Marks</th>
+                  <th>Percentage</th>
+                  <th>Completed</th>
+                </tr>
+              </thead>
+              <tbody id="adminResultsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <h2>Student Performance History Summary</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Roll Number</th>
+                  <th>Attempts</th>
+                  <th>Highest Score</th>
+                  <th>Average Score</th>
+                  <th>Last Attempt</th>
+                </tr>
+              </thead>
+              <tbody id="adminStudentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Incomplete Quiz Confirm Dialog -->
+  <div id="confirmDialog" class="dialog-backdrop" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <h2 id="dialogTitle">Submit incomplete quiz?</h2>
+      <p id="dialogText"></p>
+      <div class="dialog-actions"><button class="secondary" id="cancelSubmit" type="button">Keep answering</button><button class="primary" id="confirmSubmit" type="button">Submit anyway</button></div>
+    </div>
+  </div>
+
+  <!-- Teacher/Admin Login Modal -->
+  <div id="adminLoginDialog" class="dialog-backdrop" hidden>
+    <form id="adminLoginForm" class="dialog" role="dialog" aria-modal="true" aria-labelledby="adminDialogTitle" novalidate>
+      <h2 id="adminDialogTitle">Teacher / Admin Authorization</h2>
+      <p class="field-help">Enter the teacher/admin password configured on the server to access all student records.</p>
+      <label for="adminPasswordInput">Admin Password</label>
+      <input id="adminPasswordInput" type="password" placeholder="Enter teacher/admin password" required>
+      <div id="adminLoginError" class="alert compact" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button class="secondary" id="cancelAdminLogin" type="button">Cancel</button>
+        <button class="primary" type="submit">Unlock Dashboard</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
