@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: quizforge
+    runtime: python
+    plan: starter
+    rootDir: quizforge
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /health
+    disk:
+      name: quizforge-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: QUIZFORGE_DB
+        value: /var/data/quizforge.db
+      - key: QUIZFORGE_SECRET
+        generateValue: true
+      - key: QUIZFORGE_AI_PROVIDER
+        value: demo
+      - key: QUIZFORGE_ADMIN_PASSWORD
+        sync: false

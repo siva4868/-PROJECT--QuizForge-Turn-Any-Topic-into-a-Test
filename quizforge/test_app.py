@@ -26,6 +26,15 @@ def test_health(client):
     assert response.get_json()["status"] == "ok"
 
 
+def test_frontend_and_static_assets_are_served(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert b'/static/styles.css' in page.data
+    assert b'/static/app.js' in page.data
+    assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/app.js").status_code == 200
+
+
 def test_student_login_validation_and_session(client):
     # Unauthenticated access is blocked
     assert client.post("/api/quizzes", data={"topic": "DBMS"}).status_code == 401
